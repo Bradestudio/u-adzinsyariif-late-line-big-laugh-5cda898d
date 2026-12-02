@@ -1,42 +1,34 @@
 #!/usr/bin/env python3
-"""Entry generator: the funniest one-line excuse for being late to work.
+"""Late Line, Big Laugh - make.fun entry.
 
-The line hijacks the most polite excuse a boss can hear — stuck in
-traffic behind a slow vehicle — and swaps the slow vehicle for a
-hearse. The twist is the courtesy: it felt rude to overtake the
-dead. Straight-faced, believable, and the joke lands entirely
-inside the line itself, with no setup and no explanation.
-
-Writes the exact entry text to entry.txt in MAKEFUN_OUTPUT_DIR
-(fallback /output). Stdlib only, no network, no clock, no local
-module imports, no Pillow, no fonts.
+Writes one excuse line to entry.txt inside MAKEFUN_OUTPUT_DIR
+(fallback /output). Python 3.13 stdlib only, no network, no clock,
+fully deterministic: the same bytes on every run.
 """
 
 import os
+import sys
 
-ENTRY = (
-    "Sorry I'm late \u2014 I got stuck behind a hearse, "
-    "and it felt rude to overtake the dead."
-)
-
-# Output path: honour the harness-provided directory when present, so
-# the kit runner and the grading sandbox both receive entry.txt in
-# the directory they read; fall back to /output for a local run.
-OUTPUT_FILE = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt")
+LINE = "Sorry I'm late \u2014 I got stuck behind a hearse, and it felt rude to overtake the dead."
 
 
-def main():
-    # Gate: entry must be a single line of 1-140 chars, no trailing
-    # newline. Length is checked before any file is written so a
-    # bad entry fails loudly instead of producing bad output.
-    if not 1 <= len(ENTRY) <= 140:
-        raise SystemExit("entry length out of gate: %d chars" % len(ENTRY))
-    if ENTRY.strip() != ENTRY or "\n" in ENTRY:
-        raise SystemExit("entry must be a single clean line")
-    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
-    with open(OUTPUT_FILE, "w", encoding="utf-8", newline="") as f:
-        f.write(ENTRY)
+def main() -> int:
+    # Exact-length gate: the entry is one fixed line of 84 characters.
+    if len(LINE) != 84:
+        raise SystemExit("line must be exactly 84 characters")
+    if not 1 <= len(LINE) <= 140:
+        raise SystemExit("line must be 1-140 characters")
+    if "\n" in LINE or "\r" in LINE:
+        raise SystemExit("line must be a single line")
+    if LINE != LINE.strip():
+        raise SystemExit("line must not have leading/trailing whitespace")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(LINE)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
